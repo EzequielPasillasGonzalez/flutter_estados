@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_estados/models/usuario.dart';
+import 'package:flutter_estados/services/usuario_service.dart';
 
 class Pagina2Page extends StatelessWidget {
   const Pagina2Page({super.key});
@@ -6,13 +8,30 @@ class Pagina2Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagina2Page')),
+      appBar: AppBar(
+        title: StreamBuilder(
+          stream: usuarioService.usuarioStream,
+          builder: (BuildContext context, AsyncSnapshot<Usuario> snapshot) {
+            return !snapshot.hasData
+                ? const Text('Pagina2Page')
+                : Text('Nombre: ${snapshot.data!.nombre}');
+          },
+        ),
+      ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             MaterialButton(
-              onPressed: () {},
+              onPressed: () {
+                final nuevoUsuario = Usuario(
+                  nombre: 'Cheke',
+                  edad: 25,
+                  profesiones: ['Ingeniero'],
+                );
+
+                usuarioService.usuario = nuevoUsuario;
+              },
               color: Colors.blue,
               child: const Text(
                 'Establecer Usuario',
@@ -21,7 +40,9 @@ class Pagina2Page extends StatelessWidget {
             ),
 
             MaterialButton(
-              onPressed: () {},
+              onPressed: () {
+                usuarioService.cambiarEdad(20);
+              },
               color: Colors.blue,
               child: const Text(
                 'Cambiar Edad',
@@ -30,7 +51,9 @@ class Pagina2Page extends StatelessWidget {
             ),
 
             MaterialButton(
-              onPressed: () {},
+              onPressed: () {
+                usuarioService.addProfesion('Nueva Profesion');
+              },
               color: Colors.blue,
               child: const Text(
                 'Añadir Profesion',
