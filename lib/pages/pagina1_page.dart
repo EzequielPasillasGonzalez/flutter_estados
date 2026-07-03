@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_estados/models/usuario.dart';
+import 'package:flutter_estados/services/usuario_service.dart';
+import 'package:provider/provider.dart';
 
 class Pagina1Page extends StatelessWidget {
   const Pagina1Page({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final UsuarioService usuarioService = Provider.of<UsuarioService>(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagina1Page')),
-      body: _InformacionUsuario(),
+      appBar: AppBar(
+        title: const Text('Pagina1Page'),
+        actions: [
+          IconButton(
+            onPressed: () => usuarioService.removerUsuario(),
+            icon: Icon(Icons.delete),
+          ),
+        ],
+      ),
+      body: usuarioService.existeUsuario
+          ? _InformacionUsuario(usuario: usuarioService.usuario!)
+          : const Center(child: Text('No hay usuario seleccionado')),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.abc),
         onPressed: () => Navigator.pushNamed(context, 'pagina2'),
@@ -17,7 +31,8 @@ class Pagina1Page extends StatelessWidget {
 }
 
 class _InformacionUsuario extends StatelessWidget {
-  const _InformacionUsuario();
+  final Usuario usuario;
+  const _InformacionUsuario({required this.usuario});
 
   @override
   Widget build(BuildContext context) {
@@ -34,17 +49,22 @@ class _InformacionUsuario extends StatelessWidget {
           ),
           const Divider(),
 
-          ListTile(title: const Text('Nombre: ')),
-          ListTile(title: const Text('Edad: ')),
+          ListTile(title: Text('Nombre: ${usuario.nombre}')),
+          ListTile(title: Text('Edad: ${usuario.edad}')),
 
           const Text(
             'Profesiones',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
-          ListTile(title: const Text('Profesión 1')),
-          ListTile(title: const Text('Profesión 1')),
-          ListTile(title: const Text('Profesión 1')),
+          Expanded(
+            child: ListView.builder(
+              itemCount: usuario.profesiones.length,
+              itemBuilder: (context, index) {
+                return ListTile(title: Text(usuario.profesiones[index]));
+              },
+            ),
+          ),
         ],
       ),
     );
