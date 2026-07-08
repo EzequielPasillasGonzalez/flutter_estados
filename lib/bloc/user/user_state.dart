@@ -11,3 +11,10 @@ sealed class UserState {
 class UserInitialState extends UserState {
   const UserInitialState() : super(existUser: false, user: null);
 }
+
+class UserSetState extends UserState {
+  final Usuario newUser;
+
+  const UserSetState({required this.newUser})
+    : super(existUser: true, user: newUser);
+}

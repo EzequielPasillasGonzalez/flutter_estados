@@ -1,13 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_estados/bloc/user/user_bloc.dart';
+import 'package:flutter_estados/models/usuario.dart';
 
 class Pagina1Page extends StatelessWidget {
   const Pagina1Page({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final UserBloc userBloc = context.read<UserBloc>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagina1Page')),
-      body: _InformacionUsuario(),
+      appBar: AppBar(
+        title: const Text('Pagina1Page'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              userBloc.add(ResetState());
+            },
+            icon: Icon(Icons.delete_outline),
+          ),
+        ],
+      ),
+      //** Se redibuja cuando el bloc cambia */
+      body: BlocBuilder<UserBloc, UserState>(
+        builder: (context, state) {
+          return state.existUser
+              ? _InformacionUsuario(user: state.user!)
+              : const Center(child: Text('No hay usuario asignado'));
+        },
+      ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.abc),
         onPressed: () => Navigator.pushNamed(context, 'pagina2'),
@@ -17,7 +38,9 @@ class Pagina1Page extends StatelessWidget {
 }
 
 class _InformacionUsuario extends StatelessWidget {
-  const _InformacionUsuario();
+  final Usuario user;
+
+  const _InformacionUsuario({required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -34,17 +57,17 @@ class _InformacionUsuario extends StatelessWidget {
           ),
           const Divider(),
 
-          ListTile(title: const Text('Nombre: ')),
-          ListTile(title: const Text('Edad: ')),
+          ListTile(title: Text('Nombre: ${user.nombre}')),
+          ListTile(title: Text('Edad: ${user.edad}')),
 
           const Text(
             'Profesiones',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
-          ListTile(title: const Text('Profesión 1')),
-          ListTile(title: const Text('Profesión 1')),
-          ListTile(title: const Text('Profesión 1')),
+          ...user.profesiones.map(
+            (profesion) => ListTile(title: Text(profesion)),
+          ),
         ],
       ),
     );
